@@ -1,0 +1,115 @@
+/**
+ * =========================================================================
+ * POS APOTEK KASIRKU — STYLESHEET KUSTOM, LAYOUT CETAK & INDIKATOR PROSES
+ * Diekstrak dari Index.html untuk caching browser & pemeliharaan modular
+ * =========================================================================
+ */
+
+* { box-sizing: border-box; }
+body { font-family: 'Inter', system-ui, sans-serif; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+/* Perataan tabel aplikasi: data & header di tengah kecuali kolom Nama Obat */
+#main-content-wrapper table th,
+#main-content-wrapper table td,
+[id$="-modal"] table th,
+[id$="-modal"] table td {
+  text-align: center;
+}
+#main-content-wrapper table th.col-med-name,
+#main-content-wrapper table td.col-med-name,
+[id$="-modal"] table th.col-med-name,
+[id$="-modal"] table td.col-med-name {
+  text-align: left;
+}
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+html.pos-hide-page-scrollbar,
+html.pos-hide-page-scrollbar body,
+html.pos-hide-page-scrollbar #main-content-wrapper {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html.pos-hide-page-scrollbar::-webkit-scrollbar,
+html.pos-hide-page-scrollbar body::-webkit-scrollbar,
+html.pos-hide-page-scrollbar #main-content-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+@page {
+  margin: 0;
+}
+
+@media print {
+  body > *:not(#print-report-sheet) {
+    display: none !important;
+  }
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  #print-report-sheet {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 10mm 12mm !important;
+    margin: 0 !important;
+    background: #fff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    contain: layout style;
+  }
+  #print-report-sheet table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  #print-report-sheet thead {
+    display: table-header-group;
+  }
+  #print-report-sheet tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .sp-pdf-page {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+  body.apotek-is-busy,
+body.apotek-is-busy * {
+  cursor: wait !important;
+}
+#apotek-global-busy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(1px);
+  cursor: wait;
+}
+#apotek-global-busy-overlay.is-active {
+  display: flex;
+}
+@keyframes apotekSpin {
+  to { transform: rotate(360deg); }
+}
+.apotek-busy-spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid rgba(16, 185, 129, 0.25);
+  border-top-color: #10b981;
+  border-radius: 9999px;
+  animation: apotekSpin 0.75s linear infinite;
+}
