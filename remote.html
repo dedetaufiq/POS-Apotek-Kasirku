@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Remote Kasir HP — POS Apotek Kasirku</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --brand-50: #f0fdf4;
+      --brand-100: #dcfce7;
+      --brand-500: #22c55e;
+      --brand-600: #16a34a;
+      --brand-700: #15803d;
+      --sky-50: #f0f9ff;
+      --sky-100: #e0f2fe;
+      --sky-200: #bae6fd;
+      --sky-700: #0369a1;
+      --rose-100: #ffe4e6;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+      --amber-700: #b45309;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      font-size: 14px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #ffffff;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--brand-600); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; flex-shrink: 0;
+    }
+    header h1 { margin: 0; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-dot {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700;
+      background: var(--brand-50); color: var(--brand-700);
+      border: 1px solid var(--brand-100);
+      padding: 5px 10px; border-radius: 999px; flex-shrink: 0;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-500); }
+    .dot.off { background: #ef4444; }
+    .container { padding: 12px; max-width: 1360px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15,23,42,.04);
+    }
+    .pos-layout { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    .field {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+    .field:focus { border-color: var(--brand-500); box-shadow: 0 0 0 2px rgba(34,197,94,.2); background: #fff; }
+    .field-sm { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+    .field-white { background: #fff; }
+    .search-row { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 560px) {
+      .search-row { flex-direction: row; }
+      .search-row select { width: 200px; flex-shrink: 0; }
+    }
+    .search-tip {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+      font-size: 11px; color: var(--muted); margin-top: 6px;
+    }
+    .catalog-grid {
+      display: grid; grid-template-columns: 1fr; gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 580px) {
+      .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .med-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(248,250,252,.7);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .med-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .med-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); }
+    .stock-pill {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--brand-100); color: var(--brand-700); white-space: nowrap;
+    }
+    .stock-pill.empty { background: var(--rose-100); color: var(--rose-700); }
+    .med-name { font-size: 14px; font-weight: 800; color: var(--text); margin: 5px 0 0; }
+    .med-note { font-size: 11px; color: var(--muted); margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .med-fefo { font-size: 11px; font-weight: 600; color: var(--muted); margin: 4px 0 0; }
+    .med-fefo.near { color: var(--amber-700); }
+    .med-fefo.expired { color: var(--rose-600); font-weight: 800; }
+    .med-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 8px; border-top: 1px solid rgba(226,232,240,.8);
+    }
+    .med-price { font-size: 14px; font-weight: 800; color: var(--brand-700); font-variant-numeric: tabular-nums; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: none; border-radius: 10px; font-family: inherit;
+      font-weight: 700; font-size: 12px; padding: 7px 12px; cursor: pointer;
+    }
+    .btn-brand { background: var(--brand-600); color: #fff; }
+    .btn-brand:active { background: var(--brand-700); }
+    .btn-brand:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+    .btn-history {
+      background: var(--sky-50); color: var(--sky-700);
+      border: 1px solid var(--sky-200); border-radius: 11px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+    }
+    .btn-link-danger { background: transparent; color: var(--rose-600); border: none; font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px; }
+    .btn-soft { background: #e2e8f0; color: var(--text-2); }
+    .btn-quick {
+      background: var(--bg); color: var(--text-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-quick:active { background: #e2e8f0; }
+    .btn-pay {
+      width: 100%; background: var(--brand-600); color: #fff;
+      border: none; border-radius: 12px; padding: 12px 16px;
+      font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 10px;
+    }
+    .btn-pay:active { background: var(--brand-700); }
+    .cart-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .cart-title { display: flex; align-items: center; gap: 8px; }
+    .cart-title h2 { margin: 0; font-size: 14px; font-weight: 800; }
+    .tx-badge {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--bg); color: var(--text-2); font-variant-numeric: tabular-nums;
+    }
+    .meta-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+    @media (min-width: 520px) {
+      .meta-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .rx-box {
+      margin-top: 12px; border: 1px solid var(--border);
+      background: rgba(248,250,252,.9); border-radius: 12px; padding: 10px 12px;
+    }
+    .rx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rx-toggle-lbl { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .rx-tag { font-size: 11px; font-weight: 700; color: var(--brand-700); }
+    .rx-fields { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); display: grid; gap: 8px; }
+    .rx-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cart-list { margin-top: 12px; display: grid; gap: 8px; max-height: 280px; overflow-y: auto; padding-right: 2px; }
+    .cart-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: #fff; }
+    .cart-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cart-item-name { font-size: 12px; font-weight: 800; color: var(--text); margin: 0; }
+    .cart-item-meta { font-size: 11px; color: var(--muted); margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+    .cart-controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .qty-inp {
+      width: 48px; text-align: center; border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 5px 4px; font-size: 12px; font-weight: 800;
+      background: var(--surface); font-variant-numeric: tabular-nums;
+    }
+    .qty-mini {
+      width: 28px; height: 28px; border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .del-btn {
+      border: none; background: transparent; color: var(--rose-600);
+      padding: 5px; border-radius: 8px; cursor: pointer; font-size: 15px;
+    }
+    .summary {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+      display: grid; gap: 8px; font-size: 13px;
+    }
+    .sum-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-2); }
+    .sum-total {
+      padding-top: 8px; border-top: 1px dashed var(--border-strong);
+      font-size: 16px; font-weight: 800; color: var(--text);
+    }
+    .sum-total .val { color: var(--brand-600); font-variant-numeric: tabular-nums; }
+    .sum-inp {
+      width: 128px; text-align: right; border: 1px solid var(--border-strong);
+      border-radius: 10px; background: var(--surface); padding: 6px 10px;
+      font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+    .tabbar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: #fff; border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); gap: 6px;
+    }
+    .tab {
+      border: none; background: transparent; padding: 10px 6px; border-radius: 12px;
+      font-weight: 800; font-size: 12px; color: var(--muted); cursor: pointer;
+    }
+    .tab.active { background: var(--brand-50); color: var(--brand-700); }
+    .badge {
+      display: inline-block; min-width: 19px; padding: 1px 6px; border-radius: 999px;
+      background: var(--rose-600); color: #fff; font-size: 11px; margin-left: 3px;
+    }
+    /* Desktop / Tablet landscape >= 960px: layout 7:5 persis PC */
+    @media (min-width: 960px) {
+      body { padding-bottom: 24px; }
+      .pos-layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+      .tabbar { display: none; }
+      #tab-kasir, #tab-cart { display: block !important; }
+      #tab-cart { position: sticky; top: 68px; }
+      #so-desktop-toggle { display: inline-flex !important; }
+    }
+    #so-desktop-toggle { display: none; }
+    .hidden { display: none !important; }
+    #toast {
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 120;
+      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,.22); max-width: 92vw; text-align: center;
+    }
+    .overlay {
+      position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,.72);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      width: 100%; max-width: 440px; background: #fff; border-radius: 18px;
+      padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.3); max-height: 90vh;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-box.wide { max-width: 780px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .modal-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .modal-scroll { overflow-y: auto; max-height: 60vh; }
+    .hist-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .hist-table th, .hist-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .hist-table th { font-size: 11px; color: var(--muted); font-weight: 700; background: var(--surface); position: sticky; top: 0; }
+    .so-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .so-row:last-child { border-bottom: none; }
+    .confirm-summary { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 6px; font-size: 13px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .so-banner {
+      border-radius: 12px; padding: 11px 12px; margin-bottom: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .so-banner.active { background: var(--brand-50); border-color: #86efac; }
+    .so-banner.locked { background: #fffbeb; border-color: #fde68a; }
+    .so-row.done { background: var(--brand-50); border-radius: 12px; padding: 10px; border: 1px solid #bbf7d0; margin-bottom: 6px; }
+    .so-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: var(--brand-600); color: #fff; margin-left: 6px; vertical-align: middle;
+    }
+    .so-chip-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text-2);
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .so-chip-btn.active { background: var(--brand-600); color: #fff; border-color: var(--brand-600); }
+    .so-diff { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+    .so-diff.plus { background: var(--sky-100); color: var(--sky-700); }
+    .so-diff.minus { background: var(--rose-100); color: var(--rose-700); }
+    .so-diff.zero { background: var(--brand-100); color: var(--brand-700); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="brand-logo" id="hdr-logo">PK</div>
+      <div style="min-width:0;">
+        <h1 id="hdr-store-name">POS Apotek Kasirku</h1>
+        <div class="header-sub">Kasir (POS) — Remote HP</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" id="so-desktop-toggle" class="btn btn-soft">📦 Input SO</button>
+      <div class="status-dot">
+        <span id="conn-dot" class="dot"></span>
+        <span id="conn-text">Terhubung</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="hidden"></div>
+
+  <!-- PIN Gate -->
+  <div id="pin-overlay" class="overlay hidden">
+    <div class="modal-box" style="max-width:340px;text-align:center;">
+      <h3 style="font-size:17px;">Masukkan PIN Remote</h3>
+      <p style="margin:0;font-size:12px;color:var(--muted);">Masukkan PIN acak 4 digit yang tampil di layar komputer kasir (menu Remote HP).</p>
+      <input id="pin-input" class="field field-white" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (mis. 1234)" style="text-align:center;font-size:22px;letter-spacing:6px;padding:12px;" />
+      <button id="pin-submit" class="btn btn-brand" style="width:100%;padding:12px;font-size:14px;">Masuk</button>
+      <div id="pin-error" style="color:var(--rose-600);font-size:12px;font-weight:700;"></div>
+      <div style="margin-top:6px;font-size:11px;font-weight:700;color:var(--brand-700);background:var(--brand-50);border:1px solid var(--brand-200,#bbf7d0);border-radius:10px;padding:6px 10px;">Mode Demo GitHub • PIN: <span style="letter-spacing:2px;">1234</span></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="pos-shell" class="pos-layout">
+      <!-- PANEL KIRI (7/12): KATALOG OBAT -->
+      <section id="tab-kasir" class="card">
+        <div class="search-row">
+          <input id="search-input" class="field" type="search" placeholder="Cari nama obat atau SKU lalu Enter..." autocomplete="off" />
+          <select id="category-filter" class="field">
+            <option value="">Semua Golongan</option>
+          </select>
+        </div>
+        <div class="search-tip">
+          <span>Tip Kasir: Tekan <strong>Enter</strong> pada kode SKU persis atau hasil tunggal untuk masuk keranjang.</span>
+          <span style="color:var(--brand-700);font-weight:700;">Live Sync PC</span>
+        </div>
+        <div id="med-results" class="catalog-grid">
+          <div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px 0;font-size:12px;">Memuat daftar obat...</div>
+        </div>
+      </section>
+
+      <!-- PANEL KANAN (5/12): KERANJANG & BAYAR (PERSIS PC) -->
+      <section id="tab-cart" class="card hidden">
+        <div class="cart-head">
+          <div class="cart-title">
+            <h2>Keranjang</h2>
+            <span id="today-tx-badge" class="tx-badge">0 trx hari ini</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" id="open-history-btn" class="btn-history" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <span>🕒</span><span>Riwayat Transaksi</span>
+            </button>
+            <button type="button" id="clear-cart-btn" class="btn-link-danger">Kosongkan</button>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <input id="customer-name" class="field field-sm" type="text" placeholder="Nama pembeli (opsional)" autocomplete="off" />
+          <select id="pay-method" class="field field-sm">
+            <option value="Tunai">Tunai</option>
+            <option value="QRIS">QRIS</option>
+            <option value="Transfer Bank">Transfer Bank</option>
+            <option value="Debit / Kartu">Debit / Kartu</option>
+          </select>
+          <select id="service-staff" class="field field-sm" title="Petugas yang melakukan pelayanan">
+            <option value="">Petugas Pelayanan</option>
+          </select>
+        </div>
+
+        <div class="rx-box">
+          <div class="rx-head">
+            <label class="rx-toggle-lbl">
+              <input id="rx-toggle" type="checkbox" style="width:15px;height:15px;accent-color:var(--brand-600);" />
+              <span>Pelayanan Resep Dokter</span>
+            </label>
+            <span class="rx-tag">Masuk Rekap Resep</span>
+          </div>
+          <div id="rx-fields" class="rx-fields hidden">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+              <span>No. Resep dibuat otomatis saat disimpan</span>
+              <strong style="color:var(--brand-700);font-family:ui-monospace,monospace;">Auto RX</strong>
+            </div>
+            <div class="rx-2col">
+              <input id="rx-doctor" class="field field-sm field-white" type="text" placeholder="Nama Dokter" />
+              <input id="rx-patient" class="field field-sm field-white" type="text" placeholder="Nama Pasien" />
+            </div>
+            <input id="rx-address" class="field field-sm field-white" type="text" placeholder="Alamat Pasien" />
+            <div>
+              <label for="rx-fee" style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">Biaya / Jasa Resep (Rp)</label>
+              <input id="rx-fee" class="field field-sm field-white tabular" type="number" min="0" value="0" inputmode="numeric" />
+            </div>
+          </div>
+        </div>
+
+        <div id="cart-items" class="cart-list">
+          <div style="text-align:center;color:#94a3b8;padding:22px 0;font-size:12px;">Keranjang kosong.</div>
+        </div>
+
+        <div class="summary">
+          <div class="sum-row"><span>Subtotal</span><strong id="cart-subtotal" class="tabular">Rp 0</strong></div>
+          <div class="sum-row">
+            <label for="discount-input">Diskon</label>
+            <input id="discount-input" class="sum-inp" type="number" min="0" value="0" inputmode="numeric" />
+          </div>
+          <div class="sum-row sum-total"><span>Total</span><span id="cart-total" class="val">Rp 0</span></div>
+          <div class="sum-row">
+            <label for="pay-amount">Bayar</label>
+            <input id="pay-amount" class="sum-inp" type="number" min="0" value="0" inputmode="numeric" />
+          </div>
+          <div class="quick-row">
+            <button type="button" class="btn-quick" data-quick="exact">Uang Pas</button>
+            <button type="button" class="btn-quick" data-quick="20000">20 rb</button>
+            <button type="button" class="btn-quick" data-quick="50000">50 rb</button>
+            <button type="button" class="btn-quick" data-quick="100000">100 rb</button>
+          </div>
+          <div class="sum-row" style="font-weight:700;"><span>Kembali</span><span id="cart-change" class="tabular">Rp 0</span></div>
+        </div>
+
+        <button type="button" id="pay-now-btn" class="btn-pay">Bayar</button>
+      </section>
+    </div>
+
+    <!-- TAB 3: INPUT STOCK OPNAME (SO) -->
+    <section id="tab-so" class="card hidden" style="max-width:760px;margin:0 auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;font-size:15px;font-weight:800;">Input Stock Opname (SO)</h2>
+          <div id="so-session-sub" style="font-size:11px;color:var(--muted);">Menunggu status sesi SO dari komputer...</div>
+        </div>
+        <button type="button" id="so-back-pos-btn" class="btn btn-soft hidden">← Kembali ke Kasir</button>
+      </div>
+      <div id="so-session-banner" class="so-banner locked">
+        <div style="font-size:12px;font-weight:700;color:#92400e;">
+          🔒 Sesi SO belum dimulai. Tekan <strong>Mulai SO</strong> di menu <strong>Stock Opname</strong> komputer terlebih dahulu.
+        </div>
+        <div id="so-session-meta" style="font-size:11px;color:var(--muted);"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="so-chip-btn active" data-so-filter="all">Semua</button>
+          <button type="button" class="so-chip-btn" data-so-filter="pending">Belum SO</button>
+          <button type="button" class="so-chip-btn" data-so-filter="done">Sudah SO <span id="so-done-count">0</span></button>
+        </div>
+        <button type="button" id="so-clear-marks-btn" class="btn-link-danger" style="font-size:11px;">Reset Tanda</button>
+      </div>
+      <input id="so-search-input" class="field" type="search" placeholder="Cari obat untuk Stock Opname..." autocomplete="off" style="margin-bottom:10px;" />
+      <div id="so-results"></div>
+    </section>
+  </div>
+
+  <!-- Navigasi Bawah Khusus Layar HP -->
+  <nav class="tabbar">
+    <button type="button" class="tab active" data-tab="kasir">💊 Obat</button>
+    <button type="button" class="tab" data-tab="cart">🛒 Keranjang <span id="cart-badge" class="badge">0</span></button>
+    <button type="button" class="tab" data-tab="so">📦 Input SO</button>
+  </nav>
+
+  <!-- Modal Konfirmasi Pembayaran -->
+  <div id="pay-confirm-modal" class="overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Konfirmasi Pembayaran</h3>
+        <button type="button" id="pay-confirm-close" class="btn btn-soft" style="padding:4px 9px;">✕</button>
+      </div>
+      <div id="pay-confirm-summary" class="confirm-summary"></div>
+      <p style="margin:0;font-size:11px;color:var(--muted);">Transaksi akan dieksekusi &amp; disimpan langsung oleh komputer kasir.</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" id="pay-confirm-cancel" class="btn btn-soft">Batal</button>
+        <button type="button" id="pay-confirm-ok" class="btn btn-brand" style="padding:9px 18px;">Konfirmasi &amp; Bayar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Riwayat Transaksi -->
+  <div id="history-modal" class="overlay hidden">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div>
+          <h3>Riwayat Transaksi Penjualan</h3>
+          <div style="font-size:11px;color:var(--muted);">Data real-time dari komputer kasir</div>
+        </div>
+        <button type="button" id="history-close" class="btn btn-soft" style="padding:4px 9px;">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="history-search" class="field field-sm" type="search" placeholder="Cari No. TRX, pelanggan, atau nama obat..." style="flex:1;min-width:180px;" />
+        <select id="history-scope" class="field field-sm" style="width:140px;">
+          <option value="today">Hari Ini</option>
+          <option value="all">Semua</option>
+        </select>
+      </div>
+      <div class="modal-scroll">
+        <table class="hist-table">
+          <thead>
+            <tr>
+              <th>No. TRX</th>
+              <th>Pelanggan</th>
+              <th>Metode</th>
+              <th>Item</th>
+              <th style="text-align:right;">Total</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="demo_data.js"></script>
+  <script src="demo_bridge.js"></script>
+  <script>
+    (function () {
+      localStorage.removeItem('pos_remote_pin');
+      let pin = '';
+      let medicines = [];
+      let cart = [];
+      let historyList = [];
+      let soSession = { active: false, sessionId: '', startedAt: '', checkedIds: [] };
+      let soFilter = 'all';
+      let meta = {
+        storeName: 'POS Apotek Kasirku',
+        todayTxCount: 0,
+        categories: [],
+        staffOptions: [],
+        customerName: '',
+        paymentMethod: 'Tunai',
+        serviceStaff: '',
+        discount: 0,
+        cashReceived: 0,
+        rxEnabled: false,
+        rxDoctor: '',
+        rxPatient: '',
+        rxAddress: '',
+        rxFee: 0
+      };
+      let toastTimer = null;
+      let es = null;
+      let metaPushTimer = null;
+
+      const esc = (s) => String(s ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const rp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+      const todayISO = () => {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      };
+      const fmtDate = (val) => {
+        const raw = String(val || '').trim();
+        const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        return m ? `${m[3]}/${m[2]}/${m[1]}` : (raw || '-');
+      };
+      const getMedById = (id) => medicines.find(m => String(m.id) === String(id));
+      const getFactor = (m) => {
+        const f = parseInt(m?.unitConversion, 10);
+        return Number.isFinite(f) && f > 1 ? f : 1;
+      };
+      const getSellUnit = (m) => String(m?.unit || '').trim() || 'Strip';
+      const getBuyUnit = (m) => String(m?.purchaseUnit || '').trim() || 'Box';
+      const formatDetailedStock = (m, rawStock) => {
+        const st = Math.max(0, Number(rawStock !== undefined ? rawStock : m?.stock) || 0);
+        const sUnit = getSellUnit(m);
+        const fac = getFactor(m);
+        if (!m || fac <= 1) return `${st.toLocaleString('id-ID')} ${sUnit}`;
+        const boxes = Math.floor(st / fac);
+        const rem = st % fac;
+        if (boxes <= 0) return `${st.toLocaleString('id-ID')} ${sUnit}`;
+        if (rem === 0) return `${st.toLocaleString('id-ID')} ${sUnit} (${boxes.toLocaleString('id-ID')} ${getBuyUnit(m)})`;
+        return `${st.toLocaleString('id-ID')} ${sUnit} (${boxes.toLocaleString('id-ID')} ${getBuyUnit(m)} + ${rem.toLocaleString('id-ID')} ${sUnit})`;
+      };
+      const getFefoHtml = (m) => {
+        if (!m) return '';
+        const b = String(m.batch || '').trim();
+        const ed = String(m.expiryDate || '').trim();
+        if (!b && !ed) return '';
+        let cls = '';
+        let tag = '';
+        if (ed) {
+          const expMs = new Date(ed + 'T23:59:59').getTime();
+          if (!Number.isNaN(expMs)) {
+            const diffDays = (expMs - Date.now()) / 86400000;
+            if (diffDays < 0) { cls = 'expired'; tag = ' (ED Lewat!)'; }
+            else if (diffDays <= 90) { cls = 'near'; tag = ' (FEFO Prioritas)'; }
+          }
+        }
+        return `<p class="med-fefo ${cls}">Batch: ${esc(b || '-')} • ED: ${esc(ed ? fmtDate(ed) : '-')}${tag}</p>`;
+      };
+
+      const showToast = (msg, ms = 1900) => {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
+      };
+
+      const api = async (path, opts = {}) => {
+        const headers = Object.assign({ 'Content-Type': 'application/json', 'X-Remote-Pin': pin }, opts.headers || {});
+        const resp = await fetch(path, Object.assign({ cache: 'no-store' }, opts, { headers }));
+        if (resp.status === 401) {
+          document.getElementById('pin-overlay').classList.remove('hidden');
+          throw new Error('PIN salah atau diperlukan.');
+        }
+        return resp.json();
+      };
+
+      const isFocused = (id) => {
+        const el = document.activeElement;
+        return el && el.id === id;
+      };
+
+      const isDesktop = () => window.innerWidth >= 960;
+
+      const switchTab = (name) => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+        const posShell = document.getElementById('pos-shell');
+        const soTab = document.getElementById('tab-so');
+        const backBtn = document.getElementById('so-back-pos-btn');
+        if (name === 'so') {
+          posShell.classList.add('hidden');
+          soTab.classList.remove('hidden');
+          backBtn.classList.toggle('hidden', !isDesktop());
+          loadMedicines();
+        } else {
+          posShell.classList.remove('hidden');
+          soTab.classList.add('hidden');
+          backBtn.classList.add('hidden');
+          if (!isDesktop()) {
+            document.getElementById('tab-kasir').classList.toggle('hidden', name !== 'kasir');
+            document.getElementById('tab-cart').classList.toggle('hidden', name !== 'cart');
+          } else {
+            document.getElementById('tab-kasir').classList.remove('hidden');
+            document.getElementById('tab-cart').classList.remove('hidden');
+          }
+          if (name === 'kasir') loadMedicines();
+        }
+      };
+
+      document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('so-desktop-toggle').addEventListener('click', () => switchTab('so'));
+      document.getElementById('so-back-pos-btn').addEventListener('click', () => switchTab('kasir'));
+      window.addEventListener('resize', () => {
+        if (isDesktop() && document.getElementById('tab-so').classList.contains('hidden')) {
+          document.getElementById('tab-kasir').classList.remove('hidden');
+          document.getElementById('tab-cart').classList.remove('hidden');
+        }
+      });
+
+      const applyMetaToUI = () => {
+        const sName = String(meta.storeName || 'POS Apotek Kasirku');
+        document.getElementById('hdr-store-name').textContent = sName;
+        const initials = sName.split(/\s+/).map(w => w[0] || '').slice(0, 2).join('').toUpperCase() || 'PK';
+        document.getElementById('hdr-logo').textContent = initials;
+        document.getElementById('today-tx-badge').textContent = `${Number(meta.todayTxCount) || 0} trx hari ini`;
+
+        // Categories dropdown
+        const catSel = document.getElementById('category-filter');
+        const prevCat = catSel.value;
+        const cats = Array.isArray(meta.categories) ? meta.categories : [];
+        const medCats = Array.from(new Set(medicines.map(m => String(m.category || '').trim()).filter(Boolean)));
+        const allCats = Array.from(new Set(cats.concat(medCats))).sort();
+        catSel.innerHTML = '<option value="">Semua Golongan</option>' + allCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        if (prevCat && allCats.includes(prevCat)) catSel.value = prevCat;
+
+        // Service staff dropdown
+        const staffSel = document.getElementById('service-staff');
+        const opts = Array.isArray(meta.staffOptions) && meta.staffOptions.length ? meta.staffOptions : ['Petugas Apotek'];
+        const curStaff = isFocused('service-staff') ? staffSel.value : (meta.serviceStaff || staffSel.value || opts[0]);
+        staffSel.innerHTML = opts.map(st => `<option value="${esc(st)}">${esc(st)}</option>`).join('');
+        if (curStaff && opts.includes(curStaff)) staffSel.value = curStaff;
+
+        // Identity & payment fields (jangan timpa saat sedang diketik)
+        if (!isFocused('customer-name') && typeof meta.customerName === 'string') {
+          document.getElementById('customer-name').value = meta.customerName;
+        }
+        if (!isFocused('pay-method') && meta.paymentMethod) {
+          const pm = document.getElementById('pay-method');
+          if (Array.from(pm.options).some(o => o.value === meta.paymentMethod)) pm.value = meta.paymentMethod;
+        }
+        if (!isFocused('discount-input') && meta.discount !== undefined) {
+          document.getElementById('discount-input').value = String(Number(meta.discount) || 0);
+        }
+        if (!isFocused('pay-amount') && meta.cashReceived !== undefined) {
+          document.getElementById('pay-amount').value = String(Number(meta.cashReceived) || 0);
+        }
+        const rxCb = document.getElementById('rx-toggle');
+        if (!isFocused('rx-toggle') && typeof meta.rxEnabled === 'boolean') {
+          rxCb.checked = meta.rxEnabled;
+        }
+        document.getElementById('rx-fields').classList.toggle('hidden', !rxCb.checked);
+        if (!isFocused('rx-doctor') && typeof meta.rxDoctor === 'string') document.getElementById('rx-doctor').value = meta.rxDoctor;
+        if (!isFocused('rx-patient') && typeof meta.rxPatient === 'string') document.getElementById('rx-patient').value = meta.rxPatient;
+        if (!isFocused('rx-address') && typeof meta.rxAddress === 'string') document.getElementById('rx-address').value = meta.rxAddress;
+        if (!isFocused('rx-fee') && meta.rxFee !== undefined) document.getElementById('rx-fee').value = String(Number(meta.rxFee) || 0);
+
+        updateSummary();
+      };
+
+      const collectLocalMeta = () => ({
+        customerName: document.getElementById('customer-name').value || '',
+        paymentMethod: document.getElementById('pay-method').value || 'Tunai',
+        serviceStaff: document.getElementById('service-staff').value || '',
+        discount: Math.max(0, Number(document.getElementById('discount-input').value) || 0),
+        cashReceived: Math.max(0, Number(document.getElementById('pay-amount').value) || 0),
+        rxEnabled: Boolean(document.getElementById('rx-toggle').checked),
+        rxDoctor: document.getElementById('rx-doctor').value || '',
+        rxPatient: document.getElementById('rx-patient').value || '',
+        rxAddress: document.getElementById('rx-address').value || '',
+        rxFee: Boolean(document.getElementById('rx-toggle').checked) ? Math.max(0, Number(document.getElementById('rx-fee').value) || 0) : 0
+      });
+
+      const scheduleMetaPush = () => {
+        clearTimeout(metaPushTimer);
+        metaPushTimer = setTimeout(() => {
+          sendAction('meta', collectLocalMeta());
+        }, 250);
+      };
+
+      const getComputation = () => {
+        const lm = collectLocalMeta();
+        const subtotal = cart.reduce((s, c) => s + (Number(c.sellPrice) || 0) * (Number(c.qty) || 0), 0);
+        const grandTotal = Math.max(0, subtotal + lm.rxFee - lm.discount);
+        let cashReceived = lm.cashReceived;
+        if (lm.paymentMethod !== 'Tunai' && cashReceived < grandTotal) cashReceived = grandTotal;
+        const change = Math.max(0, cashReceived - grandTotal);
+        const customer = lm.customerName.trim() || (lm.rxEnabled && lm.rxPatient.trim() ? lm.rxPatient.trim() : 'Umum');
+        return Object.assign({}, lm, { subtotal, grandTotal, cashReceived, change, customer });
+      };
+
+      const updateSummary = () => {
+        const comp = getComputation();
+        document.getElementById('cart-subtotal').textContent = rp(comp.subtotal);
+        document.getElementById('cart-total').textContent = rp(comp.grandTotal);
+        document.getElementById('cart-change').textContent = rp(comp.change);
+      };
+
+      const renderMeds = () => {
+        const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+        const cat = document.getElementById('category-filter').value || '';
+        const box = document.getElementById('med-results');
+        const list = medicines.filter(m => {
+          const matchCat = !cat || String(m.category || '') === cat;
+          const matchQ = !q ||
+            String(m.name || '').toLowerCase().includes(q) ||
+            String(m.sku || '').toLowerCase().includes(q) ||
+            String(m.batch || '').toLowerCase().includes(q) ||
+            String(m.notes || '').toLowerCase().includes(q) ||
+            String(m.category || '').toLowerCase().includes(q);
+          return matchCat && matchQ;
+        }).slice(0, 60);
+        if (!list.length) {
+          box.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px 0;font-size:12px;">Obat tidak ditemukan.</div>';
+          return;
+        }
+        box.innerHTML = list.map(m => {
+          const stock = Math.max(0, Number(m.stock) || 0);
+          const disabled = stock <= 0;
+          return `
+            <div class="med-card">
+              <div>
+                <div class="med-top">
+                  <span class="med-sku">${esc(m.sku || '-')}</span>
+                  <span class="stock-pill ${disabled ? 'empty' : ''}">Stok: ${esc(formatDetailedStock(m, stock))}</span>
+                </div>
+                <p class="med-name">${esc(m.name || '-')}</p>
+                ${String(m.notes || '').trim() ? `<p class="med-note">Catatan: ${esc(String(m.notes).trim())}</p>` : ''}
+                ${getFefoHtml(m)}
+              </div>
+              <div class="med-foot">
+                <span class="med-price">${rp(m.sellPrice)}</span>
+                <button type="button" class="btn btn-brand" ${disabled ? 'disabled' : `data-add="${esc(m.id)}"`}>${disabled ? 'Habis' : '+ Pilih'}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        box.querySelectorAll('[data-add]').forEach(btn => {
+          btn.addEventListener('click', () => sendAction('add', { medicineId: btn.dataset.add, qty: 1 }));
+        });
+      };
+
+      const renderCart = () => {
+        const box = document.getElementById('cart-items');
+        const totalQty = cart.reduce((s, c) => s + (Number(c.qty) || 0), 0);
+        document.getElementById('cart-badge').textContent = String(totalQty);
+        const rxActive = Boolean(document.getElementById('rx-toggle').checked);
+
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.id && (activeEl.id.startsWith('signa-inp-') || activeEl.id.startsWith('qty-inp-'))) {
+          updateSummary();
+          return;
+        }
+
+        if (!cart.length) {
+          box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:22px 0;font-size:12px;">Keranjang kosong.</div>';
+          updateSummary();
+          return;
+        }
+        box.innerHTML = cart.map(c => {
+          const med = getMedById(c.id);
+          const fac = getFactor(med);
+          const sUnit = getSellUnit(med);
+          const pUnit = getBuyUnit(med);
+          const curMode = c.unitMode === 'purchase' ? 'purchase' : 'sell';
+          const lineTotal = (Number(c.qty) || 0) * (Number(c.sellPrice) || 0);
+          const unitControl = (med && fac > 1)
+            ? `<select class="field field-sm" data-unit="${esc(c.id)}" style="width:auto;padding:4px 6px;font-size:11px;font-weight:700;">
+                <option value="sell" ${curMode === 'sell' ? 'selected' : ''}>${esc(sUnit)} (1x)</option>
+                <option value="purchase" ${curMode === 'purchase' ? 'selected' : ''}>${esc(pUnit)} (${fac} ${esc(sUnit)})</option>
+              </select>`
+            : `<span style="font-size:11px;font-weight:700;color:var(--muted);padding:0 3px;">${esc(c.unitLabel || sUnit)}</span>`;
+          const signaHtml = rxActive
+            ? `<input id="signa-inp-${esc(c.id)}" data-signa="${esc(c.id)}" class="field field-sm" style="margin-top:6px;" value="${esc(c.signa || '')}" placeholder="Signa / aturan pakai (mis. 3x1 tab sesudah makan)..." />`
+            : (c.signa ? `<div style="font-size:11px;color:var(--brand-700);margin-top:3px;">Signa: ${esc(c.signa)}</div>` : '');
+          return `
+            <div class="cart-item">
+              <div class="cart-item-top">
+                <div style="min-width:0;flex:1;">
+                  <p class="cart-item-name">${esc(c.name || '-')}</p>
+                  <p class="cart-item-meta">${rp(c.sellPrice)} / ${esc(c.unitLabel || sUnit)} × ${c.qty} = <strong>${rp(lineTotal)}</strong></p>
+                  ${med ? getFefoHtml(med) : ''}
+                </div>
+                <div class="cart-controls">
+                  ${unitControl}
+                  <button type="button" class="qty-mini" data-dec="${esc(c.id)}">−</button>
+                  <input id="qty-inp-${esc(c.id)}" type="number" min="1" value="${c.qty}" data-qty-dir="${esc(c.id)}" class="qty-inp" />
+                  <button type="button" class="qty-mini" data-inc="${esc(c.id)}">+</button>
+                  <button type="button" class="del-btn" data-del="${esc(c.id)}" title="Hapus">🗑</button>
+                </div>
+              </div>
+              ${signaHtml}
+            </div>
+          `;
+        }).join('');
+
+        box.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => sendAction('qty', { medicineId: b.dataset.inc, delta: 1 })));
+        box.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => sendAction('qty', { medicineId: b.dataset.dec, delta: -1 })));
+        box.querySelectorAll('[data-qty-dir]').forEach(inp => inp.addEventListener('change', () => {
+          const val = Math.max(1, parseInt(inp.value, 10) || 1);
+          sendAction('qty', { medicineId: inp.dataset.qtyDir, qty: val });
+        }));
+        box.querySelectorAll('[data-unit]').forEach(sel => sel.addEventListener('change', () => {
+          sendAction('unit_mode', { medicineId: sel.dataset.unit, mode: sel.value });
+        }));
+        box.querySelectorAll('[data-signa]').forEach(inp => inp.addEventListener('input', () => {
+          sendAction('signa', { medicineId: inp.dataset.signa, signa: inp.value });
+        }));
+        box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+          const it = cart.find(x => String(x.id) === String(b.dataset.del));
+          if (confirm(`Hapus ${it?.name || 'item'} dari keranjang?`)) sendAction('remove', { medicineId: b.dataset.del });
+        }));
+        updateSummary();
+      };
+
+      const renderHistory = () => {
+        const tbody = document.getElementById('history-tbody');
+        const q = (document.getElementById('history-search').value || '').toLowerCase().trim();
+        const scope = document.getElementById('history-scope').value || 'today';
+        const td = todayISO();
+        const rows = historyList.filter(t => {
+          if (scope === 'today' && String(t.date || '') !== td) return false;
+          if (!q) return true;
+          const mId = String(t.id || '').toLowerCase().includes(q);
+          const mCust = String(t.customer || '').toLowerCase().includes(q);
+          const mItems = Array.isArray(t.items) && t.items.some(it => String(it.name || '').toLowerCase().includes(q));
+          return mId || mCust || mItems;
+        });
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Belum ada transaksi yang sesuai.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.slice(0, 100).map(t => {
+          const itemsTxt = (Array.isArray(t.items) ? t.items : []).map(it => `${esc(it.name || '-')} (${it.qty})`).join(', ');
+          return `
+            <tr>
+              <td class="tabular" style="font-family:ui-monospace,monospace;font-size:11px;white-space:nowrap;">${esc(t.id)}<div style="color:var(--muted);font-family:inherit;">${esc(fmtDate(t.date))}</div></td>
+              <td>${esc(t.customer || 'Umum')}</td>
+              <td>${esc(t.paymentMethod || 'Tunai')}</td>
+              <td style="font-size:11px;color:var(--text-2);">${itemsTxt || '-'}</td>
+              <td class="tabular" style="text-align:right;font-weight:800;color:var(--brand-700);white-space:nowrap;">${rp(t.total)}</td>
+            </tr>
+          `;
+        }).join('');
+      };
+
+      const getSoCheckedMap = () => {
+        const map = new Map();
+        const arr = Array.isArray(soSession?.checkedIds) ? soSession.checkedIds : [];
+        arr.forEach(entry => {
+          if (typeof entry === 'string') {
+            map.set(String(entry), { physicalStock: null, at: '' });
+          } else if (entry && entry.medicineId !== undefined) {
+            map.set(String(entry.medicineId), entry);
+          }
+        });
+        return map;
+      };
+
+      const applySoSessionUI = () => {
+        const active = Boolean(soSession && soSession.active);
+        const banner = document.getElementById('so-session-banner');
+        const sub = document.getElementById('so-session-sub');
+        const metaEl = document.getElementById('so-session-meta');
+        const checkedMap = getSoCheckedMap();
+        const doneCountEl = document.getElementById('so-done-count');
+        if (doneCountEl) doneCountEl.textContent = String(checkedMap.size);
+
+        if (banner) {
+          banner.classList.toggle('active', active);
+          banner.classList.toggle('locked', !active);
+          if (active) {
+            banner.innerHTML = `
+              <div style="font-size:12px;font-weight:800;color:var(--brand-700);">
+                ✅ Sesi SO Aktif (${checkedMap.size} obat masuk draft)
+              </div>
+              <div id="so-session-meta" style="font-size:11px;color:var(--brand-700);">${esc(soSession.sessionId || '')}</div>
+            `;
+          } else {
+            banner.innerHTML = `
+              <div style="font-size:12px;font-weight:700;color:#92400e;">
+                🔒 Sesi SO belum dimulai. Tekan <strong>Mulai SO</strong> di komputer kasir terlebih dahulu.
+              </div>
+              <div id="so-session-meta" style="font-size:11px;color:var(--muted);">Mode baca saja</div>
+            `;
+          }
+        }
+        if (sub) {
+          sub.textContent = active
+            ? 'Sesi SO aktif — input disimpan sebagai draft hingga "SO Selesai" diklik di komputer kasir.'
+            : 'Menunggu tombol "Mulai SO" di komputer kasir.';
+        }
+      };
+
+      const renderSoList = () => {
+        applySoSessionUI();
+        const q = (document.getElementById('so-search-input').value || '').toLowerCase().trim();
+        const box = document.getElementById('so-results');
+        const checkedMap = getSoCheckedMap();
+        const active = Boolean(soSession && soSession.active);
+
+        let list = q
+          ? medicines.filter(m => String(m.name || '').toLowerCase().includes(q) || String(m.sku || '').toLowerCase().includes(q))
+          : medicines;
+        if (soFilter === 'done') list = list.filter(m => checkedMap.has(String(m.id)));
+        if (soFilter === 'pending') list = list.filter(m => !checkedMap.has(String(m.id)));
+        list = list.slice(0, 50);
+
+        if (!list.length) {
+          box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px 0;">Tidak ada obat yang sesuai filter SO.</div>';
+          return;
+        }
+        box.innerHTML = list.map(m => {
+          const mid = String(m.id || '');
+          const mark = checkedMap.get(mid);
+          const isDone = Boolean(mark);
+          const hasPhys = isDone && mark.physicalStock !== null && mark.physicalStock !== undefined;
+          const liveSys = Number(m.stock ?? 0);
+          const baseSys = (isDone && mark.systemStock !== null && mark.systemStock !== undefined && Number.isFinite(Number(mark.systemStock)))
+            ? Number(mark.systemStock)
+            : liveSys;
+          let diffHtml = '';
+          if (hasPhys) {
+            const diff = Number(mark.physicalStock) - baseSys;
+            const cls = diff > 0 ? 'plus' : (diff < 0 ? 'minus' : 'zero');
+            const txt = diff > 0 ? `+${diff}` : (diff < 0 ? `${diff}` : 'Sesuai');
+            diffHtml = `<span class="so-diff ${cls}" id="so-diff-${esc(mid)}">${txt}</span>`;
+          }
+          const inpVal = hasPhys ? mark.physicalStock : liveSys;
+          const stockLine = hasPhys && baseSys !== liveSys
+            ? `Stok Awal: <strong>${baseSys}</strong> • Kini: <strong id="so-sys-${esc(mid)}">${liveSys}</strong>`
+            : `Stok Sistem: <strong id="so-sys-${esc(mid)}">${liveSys}</strong>`;
+          return `
+            <div class="so-row ${isDone ? 'done' : ''}">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:13px;">
+                  ${esc(m.name || '-')}
+                  ${isDone ? (mark.adjusted ? '<span class="so-badge">✓ Sudah SO</span>' : '<span class="so-badge">Draft SO</span>') : ''}
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+                  ${esc(m.sku || '')} • ${stockLine} ${esc(getSellUnit(m))}
+                  ${hasPhys ? ` • Fisik: <strong>${esc(mark.physicalStock)}</strong>${diffHtml}` : ''}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="number" min="0" step="1" inputmode="numeric" value="${inpVal}" id="so-inp-${esc(mid)}" ${active ? '' : 'disabled'} class="field field-sm tabular" style="width:72px;text-align:center;" />
+                <button type="button" class="btn btn-brand" data-so="${esc(mid)}" ${active ? '' : 'disabled'}>${isDone ? 'Update' : 'Simpan'}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        box.querySelectorAll('[data-so]').forEach(b => {
+          b.addEventListener('click', async () => {
+            if (!soSession || !soSession.active) {
+              return showToast('Tekan "Mulai SO" di komputer kasir dulu.');
+            }
+            const id = b.dataset.so;
+            const inpEl = document.getElementById('so-inp-' + id);
+            const rawVal = inpEl ? String(inpEl.value).trim() : '';
+            if (rawVal === '') return showToast('Angka fisik wajib diisi');
+            const phys = Number(rawVal);
+            if (!Number.isFinite(phys) || phys < 0) return showToast('Angka fisik tidak valid');
+            b.disabled = true;
+            try {
+              const ok = await sendAction('so', { medicineId: id, physicalStock: Math.round(phys) });
+              if (ok) showToast('Draft SO tersimpan (menunggu SO Selesai di komputer)');
+            } finally {
+              b.disabled = !(soSession && soSession.active);
+            }
+          });
+        });
+      };
+
+      const isEditingSoInput = () => {
+        const activeEl = document.activeElement;
+        return Boolean(activeEl && typeof activeEl.id === 'string' && activeEl.id.startsWith('so-inp-'));
+      };
+      const refreshSoSystemLabels = () => {
+        medicines.forEach(m => {
+          const lbl = document.getElementById('so-sys-' + m.id);
+          if (lbl) lbl.textContent = String(m.stock ?? 0);
+        });
+      };
+
+      const sendAction = async (type, payload) => {
+        try {
+          const res = await api('/api/remote/action', {
+            method: 'POST',
+            body: JSON.stringify(Object.assign({ type }, payload || {}))
+          });
+          if (res && res.ok) {
+            if (Array.isArray(res.cart)) { cart = res.cart; renderCart(); }
+            if (type === 'add') showToast('Ditambahkan ke keranjang');
+            if (type === 'pay') {
+              showToast('Transaksi dikirim ke komputer');
+              setTimeout(() => { loadMedicines(); loadMeta(); loadHistory(); }, 600);
+              setTimeout(() => { loadMedicines(); loadMeta(); loadHistory(); }, 1300);
+            }
+            if (type === 'so') {
+              setTimeout(() => { loadMedicines(); loadMeta(); }, 400);
+              setTimeout(() => { loadMedicines(); loadMeta(); }, 1100);
+            }
+            return true;
+          } else {
+            showToast((res && res.error) || 'Gagal mengirim perintah');
+            return false;
+          }
+        } catch (e) {
+          showToast('Koneksi gagal saat mengirim perintah');
+          return false;
+        }
+      };
+
+      const loadMedicines = async () => {
+        try {
+          const res = await api('/api/remote/medicines');
+          if (res && res.ok) {
+            medicines = res.medicines || [];
+            renderMeds();
+            if (isEditingSoInput()) refreshSoSystemLabels();
+            else renderSoList();
+          }
+        } catch (e) {}
+      };
+      const loadCart = async () => {
+        try {
+          const res = await api('/api/remote/cart');
+          if (res && res.ok) { cart = res.cart || []; renderCart(); }
+        } catch (e) {}
+      };
+      const loadMeta = async () => {
+        try {
+          const res = await api('/api/remote/meta');
+          if (res && res.ok) {
+            if (res.meta) { meta = Object.assign(meta, res.meta); applyMetaToUI(); }
+            if (res.soSession) {
+              const prevActive = Boolean(soSession && soSession.active);
+              soSession = Object.assign({ active: false, sessionId: '', startedAt: '', checkedIds: [] }, res.soSession);
+              if (isEditingSoInput() && Boolean(soSession.active) === prevActive) {
+                applySoSessionUI();
+                refreshSoSystemLabels();
+              } else {
+                renderSoList();
+              }
+            }
+          }
+        } catch (e) {}
+      };
+      const loadHistory = async () => {
+        try {
+          const res = await api('/api/remote/history');
+          if (res && res.ok && Array.isArray(res.history)) { historyList = res.history; renderHistory(); }
+        } catch (e) {}
+      };
+
+      const connectStream = () => {
+        if (es) { try { es.close(); } catch (e) {} }
+        const dot = document.getElementById('conn-dot');
+        const txt = document.getElementById('conn-text');
+        es = new EventSource('/api/remote/events?pin=' + encodeURIComponent(pin));
+        es.onopen = () => { dot.classList.remove('off'); txt.textContent = 'Live'; };
+        es.onerror = () => { dot.classList.add('off'); txt.textContent = 'Reconnecting...'; };
+        es.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data || '{}');
+            if (Array.isArray(msg.cart)) { cart = msg.cart; renderCart(); }
+            if (Array.isArray(msg.medicines) && msg.medicines.length > 0) {
+              medicines = msg.medicines;
+              renderMeds();
+              if (isEditingSoInput()) refreshSoSystemLabels();
+              else renderSoList();
+            }
+            if (msg.meta && typeof msg.meta === 'object') {
+              meta = Object.assign(meta, msg.meta);
+              applyMetaToUI();
+            }
+            if (msg.soSession && typeof msg.soSession === 'object') {
+              const prevActive = Boolean(soSession && soSession.active);
+              soSession = Object.assign({ active: false, sessionId: '', startedAt: '', checkedIds: [] }, msg.soSession);
+              if (isEditingSoInput() && Boolean(soSession.active) === prevActive) {
+                applySoSessionUI();
+                refreshSoSystemLabels();
+              } else {
+                renderSoList();
+              }
+            }
+            if (Array.isArray(msg.history)) {
+              historyList = msg.history;
+              if (!document.getElementById('history-modal').classList.contains('hidden')) renderHistory();
+            }
+          } catch (e) {}
+        };
+      };
+
+      // Events: pencarian & Enter untuk langsung masuk keranjang
+      document.getElementById('search-input').addEventListener('input', renderMeds);
+      document.getElementById('search-input').addEventListener('keydown', (ev) => {
+        if (ev.key !== 'Enter') return;
+        const q = (ev.target.value || '').toLowerCase().trim();
+        if (!q) return;
+        const exact = medicines.find(m => String(m.sku || '').toLowerCase() === q);
+        if (exact) {
+          sendAction('add', { medicineId: exact.id, qty: 1 });
+          ev.target.value = ''; renderMeds(); return;
+        }
+        const matches = medicines.filter(m => String(m.name || '').toLowerCase().includes(q) || String(m.sku || '').toLowerCase().includes(q));
+        if (matches.length === 1) {
+          sendAction('add', { medicineId: matches[0].id, qty: 1 });
+          ev.target.value = ''; renderMeds();
+        }
+      });
+      document.getElementById('category-filter').addEventListener('change', renderMeds);
+      document.getElementById('so-search-input').addEventListener('input', renderSoList);
+      document.querySelectorAll('[data-so-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          soFilter = btn.dataset.soFilter || 'all';
+          document.querySelectorAll('[data-so-filter]').forEach(b => b.classList.toggle('active', b === btn));
+          renderSoList();
+        });
+      });
+      document.getElementById('so-clear-marks-btn').addEventListener('click', async () => {
+        if (!confirm('Reset tanda obat yang sudah di-SO pada sesi ini? (Item yang stoknya sudah disesuaikan tetap terhitung sudah di-SO agar tidak terjadi penyesuaian ganda.)')) return;
+        const ok = await sendAction('so_reset_marks', {});
+        if (ok) showToast('Tanda SO direset');
+      });
+
+      // Events: form meta keranjang
+      ['customer-name', 'pay-method', 'service-staff', 'discount-input', 'pay-amount', 'rx-doctor', 'rx-patient', 'rx-address', 'rx-fee'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => { updateSummary(); scheduleMetaPush(); });
+        el.addEventListener('change', () => { updateSummary(); scheduleMetaPush(); });
+      });
+      document.getElementById('rx-toggle').addEventListener('change', (ev) => {
+        const on = Boolean(ev.target.checked);
+        document.getElementById('rx-fields').classList.toggle('hidden', !on);
+        if (!on) document.getElementById('rx-fee').value = '0';
+        renderCart();
+        updateSummary();
+        sendAction('meta', collectLocalMeta());
+      });
+
+      // Tombol cepat uang diterima
+      document.querySelectorAll('[data-quick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const comp = getComputation();
+          const val = btn.dataset.quick === 'exact' ? comp.grandTotal : (Number(btn.dataset.quick) || 0);
+          document.getElementById('pay-amount').value = String(val);
+          updateSummary();
+          sendAction('meta', collectLocalMeta());
+        });
+      });
+
+      document.getElementById('clear-cart-btn').addEventListener('click', () => {
+        if (confirm('Kosongkan seluruh item di keranjang kasir?')) sendAction('clear', {});
+      });
+
+      // Modal Konfirmasi Pembayaran
+      const closePayConfirm = () => document.getElementById('pay-confirm-modal').classList.add('hidden');
+      document.getElementById('pay-confirm-close').addEventListener('click', closePayConfirm);
+      document.getElementById('pay-confirm-cancel').addEventListener('click', closePayConfirm);
+      document.getElementById('pay-now-btn').addEventListener('click', () => {
+        if (!cart.length) return showToast('Keranjang kosong.');
+        const comp = getComputation();
+        if (comp.paymentMethod === 'Tunai' && comp.cashReceived < comp.grandTotal) {
+          document.getElementById('pay-amount').focus();
+          return showToast('Uang diterima kurang.');
+        }
+        const rxRow = comp.rxEnabled
+          ? `<div class="sum-row"><span>Resep Dokter:</span><strong>${esc(comp.rxDoctor || '-')} / ${esc(comp.rxPatient || comp.customer)}</strong></div>`
+          : '';
+        document.getElementById('pay-confirm-summary').innerHTML = `
+          <div class="sum-row"><span>Pelanggan:</span><strong>${esc(comp.customer)}</strong></div>
+          <div class="sum-row"><span>Petugas:</span><strong>${esc(comp.serviceStaff || '-')}</strong></div>
+          <div class="sum-row"><span>Metode:</span><strong>${esc(comp.paymentMethod)}</strong></div>
+          ${rxRow}
+          <div class="sum-row sum-total"><span>Total:</span><span class="val">${rp(comp.grandTotal)}</span></div>
+          <div class="sum-row"><span>Bayar:</span><strong class="tabular">${rp(comp.cashReceived)}</strong></div>
+          <div class="sum-row"><span>Kembali:</span><strong class="tabular">${rp(comp.change)}</strong></div>
+        `;
+        document.getElementById('pay-confirm-modal').classList.remove('hidden');
+      });
+      document.getElementById('pay-confirm-ok').addEventListener('click', () => {
+        const comp = getComputation();
+        closePayConfirm();
+        sendAction('pay', {
+          method: comp.paymentMethod,
+          paidAmount: comp.cashReceived,
+          customerName: comp.customerName,
+          serviceStaff: comp.serviceStaff,
+          discount: comp.discount,
+          rxEnabled: comp.rxEnabled,
+          rxDoctor: comp.rxDoctor,
+          rxPatient: comp.rxPatient,
+          rxAddress: comp.rxAddress,
+          rxFee: comp.rxFee
+        });
+      });
+
+      // Modal Riwayat Transaksi
+      document.getElementById('open-history-btn').addEventListener('click', () => {
+        document.getElementById('history-modal').classList.remove('hidden');
+        loadHistory();
+      });
+      document.getElementById('history-close').addEventListener('click', () => document.getElementById('history-modal').classList.add('hidden'));
+      document.getElementById('history-search').addEventListener('input', renderHistory);
+      document.getElementById('history-scope').addEventListener('change', renderHistory);
+
+      const bootRemote = async () => {
+        document.getElementById('pin-overlay').classList.add('hidden');
+        await Promise.all([loadMeta(), loadMedicines(), loadCart(), loadHistory()]);
+        connectStream();
+      };
+
+      const startApp = async () => {
+        try {
+          const chk = await api('/api/remote/status');
+          if (chk && chk.ok) await bootRemote();
+        } catch (e) {
+          document.getElementById('pin-overlay').classList.remove('hidden');
+        }
+      };
+
+      document.getElementById('pin-submit').addEventListener('click', async () => {
+        pin = (document.getElementById('pin-input').value || '').trim();
+        document.getElementById('pin-error').textContent = '';
+        try {
+          await api('/api/remote/status');
+          await bootRemote();
+        } catch (e) {
+          document.getElementById('pin-error').textContent = 'PIN salah.';
+        }
+      });
+
+      startApp();
+    })();
+  </script>
+</body>
+</html>
